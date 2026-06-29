@@ -1,0 +1,47 @@
+
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rekap Keuangan</title>
+<style>
+body{margin:0;background:#eef2f7;font-family:Arial}
+.card{max-width:760px;margin:20px auto;background:#fff;padding:20px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+h2{text-align:center;color:#2563eb}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+label{font-weight:bold}
+input,select{width:100%;padding:14px;font-size:16px;border:1px solid #ccc;border-radius:12px;box-sizing:border-box}
+button{width:100%;padding:16px;font-size:17px;font-weight:bold;border:none;border-radius:14px;background:#2563eb;color:#fff;cursor:pointer}
+button:hover{background:#1d4ed8}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.box{background:#f8fafc;padding:14px;border-radius:12px;text-align:center;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th{background:#2563eb;color:#fff}th,td{padding:10px;border:1px solid #ddd}
+.smallbtn{padding:8px;border-radius:8px}
+</style></head><body><div class="card">
+<h2>💰 Rekap Keuangan</h2>
+<div class="grid">
+<div><label>Saldo Awal</label><input id=awal type=number value=0></div>
+<div><label>Tanggal</label><input id=tgl type=date></div>
+<div><label>Jenis</label><select id=jenis><option>Pemasukan</option><option>Pengeluaran</option></select></div>
+<div><label>Nominal</label><input id=nominal type=number></div>
+</div>
+<label>Keterangan</label><input id=ket>
+<p></p><button onclick=tambah()>➕ Tambah Transaksi</button>
+<div class=info>
+<div class=box>Saldo Awal<br><span id=sa></span></div>
+<div class=box>Total Pemasukan<br><span id=tp></span></div>
+<div class=box>Total Pengeluaran<br><span id=tk></span></div>
+<div class=box>💳 Sisa Saldo<br><span id=ss></span></div>
+</div>
+<table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id=tb></tbody></table>
+</div>
+<script>
+tgl.value=new Date().toISOString().split('T')[0];
+let data=JSON.parse(localStorage.rekap||"[]");awal.value=localStorage.saldoAwal||0;
+awal.oninput=()=>{localStorage.saldoAwal=awal.value;render()}
+const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
+function save(){localStorage.rekap=JSON.stringify(data)}
+function tambah(){if(!nominal.value)return;data.push({t:tgl.value,j:jenis.value,n:+nominal.value,k:ket.value});save();nominal.value="";ket.value="";render()}
+function hapus(i){data.splice(i,1);save();render()}
+function render(){let m=0,k=0;tb.innerHTML="";data.forEach((d,i)=>{d.j=="Pemasukan"?m+=d.n:k+=d.n;tb.innerHTML+=`<tr><td>${d.t}</td><td>${d.j}</td><td>${rp(d.n)}</td><td>${d.k}</td><td><button class="smallbtn" onclick="hapus(${i})">Hapus</button></td></tr>`});let a=+awal.value||0;sa.textContent=rp(a);tp.textContent=rp(m);tk.textContent=rp(k);ss.textContent=rp(a+m-k)}
+render();
+</script></body></html>
